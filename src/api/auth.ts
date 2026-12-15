@@ -1,15 +1,5 @@
 import { API_BASE } from "./config";
 
-/** Static client properties, base64-encoded, so the login looks like a normal browser. */
-const SUPER_PROPS = btoa(JSON.stringify({
-    os: "iOS", browser: "Safari", device: "iPhone",
-    system_locale: navigator.language || "en-US",
-    browser_user_agent: navigator.userAgent, browser_version: "17.0",
-    os_version: "17.0", referrer: "", referring_domain: "",
-    referrer_current: "", referring_domain_current: "", release_channel: "stable",
-    client_build_number: 9999, client_event_source: null,
-}));
-
 export interface LoginResult {
     status: "ok" | "mfa" | "captcha" | "error";
     token?: string;
@@ -22,7 +12,7 @@ export interface LoginResult {
 async function post(path: string, body: unknown) {
     const res = await fetch(API_BASE + path, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Super-Properties": SUPER_PROPS },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
     });
     return res.json().catch(() => ({}));

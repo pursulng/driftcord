@@ -57,16 +57,18 @@ const shot = name => page.screenshot({ path: join(shots, `${name}.png`) });
 try {
     await page.goto(`http://localhost:${APP}/`);
 
-    await step("rejects a wrong token", async () => {
-        await page.fill("#token", "nope");
-        await page.click("text=Log in");
-        await page.waitForSelector("text=That token didn't work");
+    await step("rejects wrong credentials", async () => {
+        await page.waitForSelector("#email");
+        await page.fill("#email", "test@test.com");
+        await page.fill("#password", "wrong");
+        await page.click(".btn:has-text('Log in')");
+        await page.waitForSelector(".error");
     });
     await shot("1-login");
 
-    await step("logs in and shows DMs", async () => {
-        await page.fill("#token", "test-token");
-        await page.click("text=Log in");
+    await step("logs in with email+password and shows DMs", async () => {
+        await page.fill("#password", "password");
+        await page.click(".btn:has-text('Log in')");
         await page.waitForSelector(".chan-header:has-text('Direct Messages')");
         await page.waitForSelector(".chan:has-text('Mika')");
     });

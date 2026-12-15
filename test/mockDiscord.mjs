@@ -78,7 +78,7 @@ const avatarSvg = n => `<svg xmlns="http://www.w3.org/2000/svg" width="80" heigh
 const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     if (req.method === "OPTIONS") {
-        res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET,POST,PATCH,PUT,DELETE" });
+        res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Super-Properties", "Access-Control-Allow-Methods": "GET,POST,PATCH,PUT,DELETE" });
         return res.end();
     }
     if (url.pathname.startsWith("/cdn/")) {
