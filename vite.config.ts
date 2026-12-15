@@ -12,13 +12,13 @@ export default defineConfig(({ mode }) => {
     // Only Discord's API, gateway and CDN are reachable; scripts are ours only.
     const csp = [
         "default-src 'self'",
-        "script-src 'self'",
-        `connect-src 'self' https://discord.com wss://*.discord.gg ${extraConnect}`,
+        "script-src 'self' https://hcaptcha.com https://*.hcaptcha.com",
+        `connect-src 'self' https://discord.com wss://*.discord.gg https://hcaptcha.com https://*.hcaptcha.com ${extraConnect}`,
         `img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net ${cdnOrigin}`,
         `media-src https://cdn.discordapp.com https://media.discordapp.net ${cdnOrigin}`,
         "style-src 'self' 'unsafe-inline' https:",
         "font-src 'self' data: https:",
-        "frame-src 'none'",
+        "frame-src https://hcaptcha.com https://*.hcaptcha.com",
         "object-src 'none'",
         "base-uri 'self'",
     ].join("; ");

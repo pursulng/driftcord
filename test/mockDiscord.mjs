@@ -100,6 +100,23 @@ const server = http.createServer(async (req, res) => {
     const data = body ? JSON.parse(body) : undefined;
     log.push({ method: req.method, path, body: data });
 
+    // --- email/password auth (unauthenticated) ---
+    if (path === "/auth/login") {
+        if (data.login === "captcha@test.com" && !data.captcha_key)
+            return json(res, 400, { captcha_key: ["captcha-required"], captcha_sitekey: "10000000-ffff-ffff-ffff-000000000001", captcha_service: "hcaptcha" });
+        if (data.login === "captcha@test.com" && data.captcha_key)
+            return json(res, 200, { token: TOKEN, user_id: me.id });
+        if (data.login === "mfa@test.com" && data.password === "password")
+            return json(res, 200, { token: null, mfa: true, totp: true, sms: false, ticket: "mfa-ticket-1" });
+        if (data.login === "test@test.com" && data.password === "password")
+            return json(res, 200, { token: TOKEN, user_id: me.id });
+        return json(res, 400, { code: 50035, message: "Invalid Form Body", errors: { login: { _errors: [{ code: "INVALID_LOGIN", message: "Login or password is invalid." }] } } });
+    }
+    if (path === "/auth/mfa/totp") {
+        if (data.ticket === "mfa-ticket-1" && data.code === "123456") return json(res, 200, { token: TOKEN });
+        return json(res, 400, { message: "Invalid two-factor code" });
+    }
+
     if (req.headers.authorization !== TOKEN) return json(res, 401, { message: "401: Unauthorized", code: 0 });
     if (path === "/users/@me") return json(res, 200, me);
 

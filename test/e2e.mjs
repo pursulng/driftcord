@@ -210,8 +210,49 @@ try {
         assert.equal(icon, 200);
     });
 
+    await step("email+password login path works end to end", async () => {
+        // start fresh: clear stored token and reload
+        await page.evaluate(() => { localStorage.clear(); });
+        await page.goto(`http://localhost:${APP}/`);
+        await page.waitForSelector("#email");
+        // wrong password shows an error
+        await page.fill("#email", "test@test.com");
+        await page.fill("#password", "nope");
+        await page.click(".btn:has-text('Log in')");
+        await page.waitForSelector(".error:has-text('invalid')");
+        // correct password logs in
+        await page.fill("#password", "password");
+        await page.click(".btn:has-text('Log in')");
+        await page.waitForSelector(".chan-header:has-text('Direct Messages')");
+    });
+
+    await step("2-factor code path works", async () => {
+        await page.evaluate(() => { localStorage.clear(); });
+        await page.goto(`http://localhost:${APP}/`);
+        await page.fill("#email", "mfa@test.com");
+        await page.fill("#password", "password");
+        await page.click(".btn:has-text('Log in')");
+        await page.waitForSelector("#code");
+        await page.fill("#code", "000000");
+        await page.click(".btn:has-text('Verify')");
+        await page.waitForSelector(".error:has-text(\"didn't work\")");
+        await page.fill("#code", "123456");
+        await page.click(".btn:has-text('Verify')");
+        await page.waitForSelector(".chan-header:has-text('Direct Messages')");
+    });
+
+    await step("token fallback is still available", async () => {
+        await page.evaluate(() => { localStorage.clear(); });
+        await page.goto(`http://localhost:${APP}/`);
+        await page.click(".link:has-text('token instead')");
+        await page.waitForSelector("#token");
+        await page.fill("#token", "test-token");
+        await page.click(".btn:has-text('Log in')");
+        await page.waitForSelector(".chan-header:has-text('Direct Messages')");
+    });
+
     await step("no page errors", async () => {
-        const real = errors.filter(e => !/Failed to load resource/.test(e));
+        const real = errors.filter(e => !/Failed to load resource|hcaptcha/i.test(e));
         assert.deepEqual(real, []);
     });
 } finally {
